@@ -1,0 +1,21 @@
+# Build artifacts
+build/
+*.o
+*.out
+*.a
+*.so
+
+# Executables
+graph
+bfs
+
+# Generated graph data
+data/*.bin
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
