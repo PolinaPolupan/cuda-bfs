@@ -1,46 +1,53 @@
+#include "bfs_cpu.hpp"
+#include "graph.hpp"
+
+#include <chrono>
 #include <iostream>
 #include <vector>
 
-using namespace std;
-
 int main() {
-  int n = 7;
+  const int n = 100000;
+  const int source = 0;
+  const int repetitions = 10;
 
-  vector<int> row_offsets = {0, 2, 5, 8, 9, 10, 11, 12};
+  std::vector<int> row_offsets;
+  std::vector<int> col_indices;
+  std::vector<int> distance;
 
-  vector<int> col_indices = {1, 2, 0, 3, 4, 0, 5, 6, 1, 1, 2, 2};
+  load_graph("data/row_offsets.bin", "data/col_indices.bin", n, row_offsets,
+             col_indices);
 
-  int source = 0;
+  std::cout << "Vertices: " << n << '\n';
+  std::cout << "CSR entries: " << col_indices.size() << '\n';
+  std::cout << "Undirected edges: " << col_indices.size() / 2 << '\n';
 
-  vector<int> distance(n, -1);
-  vector<int> frontier;
-  vector<int> next_frontier;
+  double total_ms = 0;
 
-  distance[source] = 0;
-  frontier.push_back(source);
+  for (int r = 0; r < repetitions; r++) {
+    auto start = std::chrono::steady_clock::now();
 
-  while (!frontier.empty()) {
-    for (int u : frontier) {
+    bfs_cpu(n, row_offsets, col_indices, source, distance);
 
-      int start = row_offsets[u];
-      int end = row_offsets[u + 1];
+    auto end = std::chrono::steady_clock::now();
 
-      for (int i = start; i < end; i++) {
-        int v = col_indices[i];
-        if (distance[v] == -1) {
-          distance[v] = distance[u] + 1;
-          next_frontier.push_back(v);
-        }
-      }
+    std::chrono::duration<double, std::milli> elapsed = end - start;
+    total_ms += elapsed.count();
+  }
+
+  int reached = 0;
+  int max_distance = 0;
+
+  for (int d : distance) {
+    if (d != -1) {
+      reached++;
+      max_distance = std::max(max_distance, d);
     }
-
-    frontier.swap(next_frontier);
-    next_frontier.clear();
   }
 
-  for (int i = 0; i < n; i++) {
-    cout << "Vertex " << i << ": distance = " << distance[i] << endl;
-  }
+  std::cout << "Reached vertices: " << reached << '\n';
+  std::cout << "Maximum distance: " << max_distance << '\n';
+
+  std::cout << "Average BFS time: " << total_ms / repetitions << " ms\n";
 
   return 0;
 }
