@@ -30,8 +30,8 @@ A.indices = A.indices.astype(np.int32)
 A.indptr = A.indptr.astype(np.int32)
 
 # Save CSR arrays.
-A.indptr.tofile("row_offsets.bin")
-A.indices.tofile("col_indices.bin")
+A.indptr.tofile("data/row_offsets.bin")
+A.indices.tofile("data/col_indices.bin")
 
 print(f"Vertices: {n}")
 print(f"Undirected edges: {A.nnz // 2}")
