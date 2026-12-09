@@ -11,6 +11,8 @@ void bfs_cpu(int n, const std::vector<int> &row_offsets,
   distance[source] = 0;
   frontier.push_back(source);
 
+  int level = 0;
+
   while (!frontier.empty()) {
     for (int u : frontier) {
       for (int i = row_offsets[u]; i < row_offsets[u + 1]; i++) {
@@ -25,5 +27,6 @@ void bfs_cpu(int n, const std::vector<int> &row_offsets,
 
     frontier.swap(next_frontier);
     next_frontier.clear();
+    level++;
   }
 }
