@@ -82,5 +82,23 @@ int main() {
 
   std::cout << "Distance mismatches: " << mismatches << '\n';
 
+  std::vector<int> warp_distance;
+
+  double warp_total_ms = 0;
+
+  for (int r = 0; r < repetitions; r++) {
+    auto start = std::chrono::steady_clock::now();
+
+    bfs_cuda_warp(n, source, warp_distance);
+
+    auto end = std::chrono::steady_clock::now();
+
+    std::chrono::duration<double, std::milli> elapsed = end - start;
+    warp_total_ms += elapsed.count();
+  }
+
+  std::cout << "Average warp BFS time: " << warp_total_ms / repetitions
+            << " ms\n";
+
   return 0;
 }
