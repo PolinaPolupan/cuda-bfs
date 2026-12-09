@@ -50,18 +50,24 @@ int main() {
 
   std::cout << "Average BFS time: " << total_ms / repetitions << " ms\n";
 
+  std::vector<int> cuda_distance;
+
+  init_cuda(n, row_offsets, col_indices);
+
   double cuda_total_ms = 0;
 
   for (int r = 0; r < repetitions; r++) {
     auto start = std::chrono::steady_clock::now();
 
-    bfs_cuda(n, row_offsets, col_indices, source, distance);
+    bfs_cuda(n, source, cuda_distance);
 
     auto end = std::chrono::steady_clock::now();
 
     std::chrono::duration<double, std::milli> elapsed = end - start;
     cuda_total_ms += elapsed.count();
   }
+
+  cleanup_cuda();
 
   std::cout << "Average CUDA BFS time: " << cuda_total_ms / repetitions
             << " ms\n";

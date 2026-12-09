@@ -12,6 +12,13 @@
     }                                                                          \
   } while (0)
 
+int *d_row_offsets = nullptr;
+int *d_col_indices = nullptr;
+int *d_distance = nullptr;
+int *d_frontier = nullptr;
+int *d_next_frontier = nullptr;
+int *d_next_count = nullptr;
+
 __global__ void bfs_expand(int frontier_size, const int *frontier,
                            const int *row_offsets, const int *col_indices,
                            int *distance, int *next_frontier, int *next_count,
@@ -34,27 +41,9 @@ __global__ void bfs_expand(int frontier_size, const int *frontier,
   }
 }
 
-void bfs_cuda(int n, const std::vector<int> &row_offsets,
-              const std::vector<int> &col_indices, int source,
-              std::vector<int> &distance) {
-  if (n <= 0 || source < 0 || source >= n) {
-    throw std::invalid_argument("Invalid graph size or source vertex");
-  }
-
-  if (row_offsets.size() != static_cast<size_t>(n + 1)) {
-    throw std::invalid_argument("Invalid row_offsets size");
-  }
-
-  if (col_indices.size() != static_cast<size_t>(row_offsets[n])) {
-    throw std::invalid_argument("Invalid col_indices size");
-  }
-
+void init_cuda(int n, const std::vector<int> &row_offsets,
+               const std::vector<int> &col_indices) {
   int m = col_indices.size();
-
-  int *d_row_offsets, *d_col_indices;
-  int *d_distance;
-  int *d_frontier, *d_next_frontier;
-  int *d_next_count;
 
   CUDA_CHECK(cudaMalloc(&d_row_offsets, (n + 1) * sizeof(int)));
   CUDA_CHECK(cudaMalloc(&d_col_indices, m * sizeof(int)));
@@ -68,7 +57,9 @@ void bfs_cuda(int n, const std::vector<int> &row_offsets,
 
   CUDA_CHECK(cudaMemcpy(d_col_indices, col_indices.data(), m * sizeof(int),
                         cudaMemcpyHostToDevice));
+}
 
+void bfs_cuda(int n, int source, std::vector<int> &distance) {
   distance.assign(n, -1);
   distance[source] = 0;
 
@@ -98,17 +89,25 @@ void bfs_cuda(int n, const std::vector<int> &row_offsets,
                           cudaMemcpyDeviceToHost));
 
     std::swap(d_frontier, d_next_frontier);
-
     level++;
   }
 
   CUDA_CHECK(cudaMemcpy(distance.data(), d_distance, n * sizeof(int),
                         cudaMemcpyDeviceToHost));
+}
 
+void cleanup_cuda() {
   cudaFree(d_row_offsets);
   cudaFree(d_col_indices);
   cudaFree(d_distance);
   cudaFree(d_frontier);
   cudaFree(d_next_frontier);
   cudaFree(d_next_count);
+
+  d_row_offsets = nullptr;
+  d_col_indices = nullptr;
+  d_distance = nullptr;
+  d_frontier = nullptr;
+  d_next_frontier = nullptr;
+  d_next_count = nullptr;
 }
