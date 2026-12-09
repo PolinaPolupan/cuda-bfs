@@ -1,57 +1,21 @@
-
 #include "bfs_cpu.hpp"
+
+#ifdef HAS_CUDA
 #include "bfs_cuda.hpp"
+#endif
+
 #include "graph.hpp"
 
-#include <benchmark/benchmark.h>
-#include <cstdlib>
 #include <iostream>
 #include <vector>
-#include <algorithm>
-#include <string>
 
-int n = 100000;
-constexpr int source = 0;
+int main(int argc, char *argv[]) {
+  int n = 100000;
+  constexpr int source = 0;
 
-std::vector<int> row_offsets;
-std::vector<int> col_indices;
+  std::vector<int> row_offsets;
+  std::vector<int> col_indices;
 
-static void BM_BfsCPU(benchmark::State &state) {
-  std::vector<int> distance;
-
-  for (auto _ : state) {
-    bfs_cpu(n, row_offsets, col_indices, source, distance);
-
-    benchmark::DoNotOptimize(distance.data());
-    benchmark::ClobberMemory();
-  }
-}
-
-static void BM_BfsCUDA(benchmark::State &state) {
-  std::vector<int> distance;
-
-  for (auto _ : state) {
-    bfs_cuda(n, source, distance);
-
-    benchmark::DoNotOptimize(distance.data());
-  }
-}
-
-static void BM_BfsCUDAWarp(benchmark::State &state) {
-  std::vector<int> distance;
-
-  for (auto _ : state) {
-    bfs_cuda_warp(n, source, distance);
-
-    benchmark::DoNotOptimize(distance.data());
-  }
-}
-
-BENCHMARK(BM_BfsCPU)->UseRealTime();
-BENCHMARK(BM_BfsCUDA)->UseRealTime();
-BENCHMARK(BM_BfsCUDAWarp)->UseRealTime();
-
-int main(int argc, char **argv) {
   int benchmark_argc = 1;
 
   for (int i = 1; i < argc; i++) {
@@ -71,19 +35,9 @@ int main(int argc, char **argv) {
   load_graph("data/row_offsets.bin", "data/col_indices.bin", n, row_offsets,
              col_indices);
 
-  std::cout << "Vertices: " << n << '\n';
-  std::cout << "CSR entries: " << col_indices.size() << '\n';
-  std::cout << "Undirected edges: " << col_indices.size() / 2 << '\n';
-
-  init_cuda(n, row_offsets, col_indices);
-
   std::vector<int> cpu_distance;
-  std::vector<int> cuda_distance;
-  std::vector<int> warp_distance;
 
   bfs_cpu(n, row_offsets, col_indices, source, cpu_distance);
-  bfs_cuda(n, source, cuda_distance);
-  bfs_cuda_warp(n, source, warp_distance);
 
   int reached = 0;
   int max_distance = 0;
@@ -97,6 +51,15 @@ int main(int argc, char **argv) {
 
   std::cout << "Reached vertices: " << reached << '\n';
   std::cout << "Maximum distance: " << max_distance << '\n';
+
+#ifdef HAS_CUDA
+  init_cuda(n, row_offsets, col_indices);
+
+  std::vector<int> cuda_distance;
+  std::vector<int> warp_distance;
+
+  bfs_cuda(n, source, cuda_distance);
+  bfs_cuda_warp(n, source, warp_distance);
 
   int cuda_mismatches = 0;
   int warp_mismatches = 0;
@@ -116,18 +79,8 @@ int main(int argc, char **argv) {
     cleanup_cuda();
     return 1;
   }
-
-  benchmark::Initialize(&argc, argv);
-
-  if (benchmark::ReportUnrecognizedArguments(argc, argv)) {
-    cleanup_cuda();
-    return 1;
-  }
-
-  benchmark::RunSpecifiedBenchmarks();
-
   cleanup_cuda();
-  benchmark::Shutdown();
+#endif
 
   return 0;
 }
