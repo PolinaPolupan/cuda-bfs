@@ -48,7 +48,7 @@ int main() {
   std::cout << "Reached vertices: " << reached << '\n';
   std::cout << "Maximum distance: " << max_distance << '\n';
 
-  std::cout << "Average BFS time: " << total_ms / repetitions << " ms\n";
+  std::cout << "Average CPU BFS time: " << total_ms / repetitions << " ms\n";
 
   std::vector<int> cuda_distance;
 
@@ -71,6 +71,16 @@ int main() {
 
   std::cout << "Average CUDA BFS time: " << cuda_total_ms / repetitions
             << " ms\n";
+
+  int mismatches = 0;
+
+  for (int i = 0; i < n; i++) {
+    if (distance[i] != cuda_distance[i]) {
+      mismatches++;
+    }
+  }
+
+  std::cout << "Distance mismatches: " << mismatches << '\n';
 
   return 0;
 }
