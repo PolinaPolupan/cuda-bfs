@@ -33,6 +33,10 @@ add_executable(bfs_bench
 target_include_directories(bfs_bench PRIVATE include)
 target_link_libraries(bfs_bench PRIVATE benchmark::benchmark)
 
+add_executable(bfs_example
+    src/example.cpp
+)
+
 if(HAS_CUDA)
     target_sources(bfs PRIVATE src/bfs_cuda.cu)
     target_sources(bfs_bench PRIVATE src/bfs_cuda.cu)
