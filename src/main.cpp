@@ -100,5 +100,15 @@ int main() {
   std::cout << "Average warp BFS time: " << warp_total_ms / repetitions
             << " ms\n";
 
+  int warp_mismatches = 0;
+
+  for (int i = 0; i < n; i++) {
+    if (cpu_distance[i] != warp_distance[i]) {
+      warp_mismatches++;
+    }
+  }
+
+  std::cout << "Warp distance mismatches: " << warp_mismatches << '\n';
+
   return 0;
 }
