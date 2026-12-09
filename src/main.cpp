@@ -7,8 +7,10 @@
 #include <cstdlib>
 #include <iostream>
 #include <vector>
+#include <algorithm>
+#include <string>
 
-constexpr int n = 100000;
+int n = 100000;
 constexpr int source = 0;
 
 std::vector<int> row_offsets;
@@ -50,6 +52,22 @@ BENCHMARK(BM_BfsCUDA)->UseRealTime();
 BENCHMARK(BM_BfsCUDAWarp)->UseRealTime();
 
 int main(int argc, char **argv) {
+  int benchmark_argc = 1;
+
+  for (int i = 1; i < argc; i++) {
+    std::string arg = argv[i];
+
+    if (arg == "--vertices" && i + 1 < argc) {
+      n = std::stoi(argv[++i]);
+    } else if (arg.rfind("--vertices=", 0) == 0) {
+      n = std::stoi(arg.substr(11));
+    } else {
+      argv[benchmark_argc++] = argv[i];
+    }
+  }
+
+  argc = benchmark_argc;
+
   load_graph("data/row_offsets.bin", "data/col_indices.bin", n, row_offsets,
              col_indices);
 
