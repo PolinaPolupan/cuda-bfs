@@ -67,8 +67,6 @@ int main() {
     cuda_total_ms += elapsed.count();
   }
 
-  cleanup_cuda();
-
   std::cout << "Average CUDA BFS time: " << cuda_total_ms / repetitions
             << " ms\n";
 
@@ -109,6 +107,8 @@ int main() {
   }
 
   std::cout << "Warp distance mismatches: " << warp_mismatches << '\n';
+
+  cleanup_cuda();
 
   return 0;
 }
