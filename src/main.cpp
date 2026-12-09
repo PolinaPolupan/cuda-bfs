@@ -4,8 +4,6 @@
 #include "graph.hpp"
 
 #include <benchmark/benchmark.h>
-#include <cuda_runtime.h>
-
 #include <cstdlib>
 #include <iostream>
 #include <vector>
@@ -33,8 +31,6 @@ static void BM_BfsCUDA(benchmark::State &state) {
   for (auto _ : state) {
     bfs_cuda(n, source, distance);
 
-    cudaDeviceSynchronize();
-
     benchmark::DoNotOptimize(distance.data());
   }
 }
@@ -44,8 +40,6 @@ static void BM_BfsCUDAWarp(benchmark::State &state) {
 
   for (auto _ : state) {
     bfs_cuda_warp(n, source, distance);
-
-    cudaDeviceSynchronize();
 
     benchmark::DoNotOptimize(distance.data());
   }
