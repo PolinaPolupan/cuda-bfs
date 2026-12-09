@@ -1,4 +1,5 @@
 #include "bfs_cpu.hpp"
+#include "bfs_cuda.hpp"
 #include "graph.hpp"
 
 #include <chrono>
@@ -48,6 +49,22 @@ int main() {
   std::cout << "Maximum distance: " << max_distance << '\n';
 
   std::cout << "Average BFS time: " << total_ms / repetitions << " ms\n";
+
+  double cuda_total_ms = 0;
+
+  for (int r = 0; r < repetitions; r++) {
+    auto start = std::chrono::steady_clock::now();
+
+    bfs_cuda(n, row_offsets, col_indices, source, distance);
+
+    auto end = std::chrono::steady_clock::now();
+
+    std::chrono::duration<double, std::milli> elapsed = end - start;
+    cuda_total_ms += elapsed.count();
+  }
+
+  std::cout << "Average CUDA BFS time: " << cuda_total_ms / repetitions
+            << " ms\n";
 
   return 0;
 }
