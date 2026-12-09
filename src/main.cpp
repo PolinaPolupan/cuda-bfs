@@ -103,7 +103,7 @@ int main() {
   int warp_mismatches = 0;
 
   for (int i = 0; i < n; i++) {
-    if (cpu_distance[i] != warp_distance[i]) {
+    if (distance[i] != warp_distance[i]) {
       warp_mismatches++;
     }
   }
